@@ -58,7 +58,7 @@ pipeline {
             --retry-all-errors \
             --retry-delay 5 \
             --max-time 10 \
-            http://localhost:8501/_stcore/health
+            http://127.0.0.1:8501/_stcore/health
         '''
     }
 }
