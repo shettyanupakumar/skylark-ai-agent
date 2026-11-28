@@ -49,14 +49,19 @@ pipeline {
         }
 
         stage('Health Check') {
-            steps {
-                sh '''
-                    curl --fail --retry 10 \
-                    --retry-connrefused --retry-delay 3 \
-                    http://localhost:8501/_stcore/health
-                '''
-            }
-        }
+    steps {
+        sh '''
+            sleep 15
+
+            curl --fail \
+            --retry 10 \
+            --retry-all-errors \
+            --retry-delay 5 \
+            --max-time 10 \
+            http://localhost:8501/_stcore/health
+        '''
+    }
+}
     }
 
     post {
