@@ -1,39 +1,46 @@
 pipeline {
     agent any
 
+    options {
+        skipDefaultCheckout()
+        timeout(time: 20, unit: 'MINUTES')
+        disableConcurrentBuilds()
+    }
+
+    environment {
+        IMAGE_NAME = 'skylark-ai-agent'
+    }
+
     stages {
         stage('Checkout') {
             steps {
-                git branch: 'main',
-                    url: 'https://github.com/shettyanupakumar/skylark-ai-agent.git'
+                checkout scm
             }
         }
 
-        stage('Build') {
+        stage('Build Docker Image') {
             steps {
-                echo 'Building Skylark AI Agent'
+                sh 'docker build -t $IMAGE_NAME:$BUILD_NUMBER .'
             }
         }
 
-        stage('Test') {
+        stage('Test Application') {
             steps {
-                echo 'Testing application'
-            }
-        }
-
-        stage('Deploy') {
-            steps {
-                echo 'Deploying application'
+                sh '''
+                    docker run --rm $IMAGE_NAME:$BUILD_NUMBER python -m compileall -q .
+                    docker run --rm $IMAGE_NAME:$BUILD_NUMBER pip check
+                '''
             }
         }
     }
 
     post {
         success {
-            echo 'Pipeline completed successfully!'
+            echo 'Build and testing successful!'
         }
+
         failure {
-            echo 'Pipeline failed!'
+            echo 'Pipeline failed. Check console output.'
         }
     }
 }
