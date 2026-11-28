@@ -3,8 +3,8 @@ pipeline {
 
     options {
         skipDefaultCheckout()
-        timeout(time: 20, unit: 'MINUTES')
         disableConcurrentBuilds()
+        timeout(time: 20, unit: 'MINUTES')
     }
 
     environment {
@@ -18,18 +18,16 @@ pipeline {
             }
         }
 
-        stage('Build Docker Image') {
+        stage('Build') {
             steps {
                 sh 'docker build -t $IMAGE_NAME:$BUILD_NUMBER .'
             }
         }
 
-        stage('Test Application') {
+        stage('Test') {
             steps {
-                sh '''
-                    docker run --rm $IMAGE_NAME:$BUILD_NUMBER python -m compileall -q .
-                    docker run --rm $IMAGE_NAME:$BUILD_NUMBER pip check
-                '''
+                sh 'docker run --rm $IMAGE_NAME:$BUILD_NUMBER python -m compileall -q .'
+                sh 'docker run --rm $IMAGE_NAME:$BUILD_NUMBER pip check'
             }
         }
     }
@@ -38,9 +36,8 @@ pipeline {
         success {
             echo 'Build and testing successful!'
         }
-
         failure {
-            echo 'Pipeline failed. Check console output.'
+            echo 'Pipeline failed!'
         }
     }
 }
